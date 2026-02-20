@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NHCE Placement Analytics Dashboard |</title>
+    <link rel="icon" href="../static/image/download.png" type="image-x/icon">
+    <!-- favicon -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS Variables for Theme Management */
+        :root {
+            --primary-color: #1e3a8a;
+            --primary-dark: #1e293b;
+            --secondary-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #e0e7ff 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Filter Section */
+        .filters {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: var(--transition-base);
+            outline: none;
+        }
+
+        .filter-select:hover {
+            border-color: var(--secondary-color);
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .filter-btn {
+            padding: 0.75rem 2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-base);
+            align-self: flex-end;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .filter-btn:active {
+            transform: translateY(0);
+        }
+
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .kpi-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .trend-positive {
+            color: var(--success-color);
+        }
+
+        .trend-negative {
+            color: var(--danger-color);
+        }
+
+        /* Chart Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            min-height: 240px;
+            max-height: 300px;
+            height: 28vh;
+            /* 🔥 viewport-based */
+            overflow: hidden;
+        }
+
+        .chart-container canvas {
+            height: 100% !important;
+            width: auto !important;
+        }
+
+
+        /* Table Section */
+        .table-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: var(--bg-primary);
+        }
+
+        .data-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table tbody tr {
+            transition: var(--transition-base);
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-primary);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-placed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-not-placed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .table-scroll {
+            max-height: 450px;
+            /* ~7 rows */
+            overflow-y: auto;
+            border-radius: 10px;
+        }
+
+        /* sticky header */
+        .data-table thead th {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 2;
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background-color: #bbb;
+            border-radius: 10px;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 3fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+        }
+
+        /* Fade-in Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* HEADER LAYOUT */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 50px 10px;
+            background: linear-gradient(135deg, #0f4c81, #0c57a2);
+            color: #fff;
+            flex-wrap: wrap;
+            z-index: 999;
+        }
+
+        /* LEFT */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+
+        .logoimg {
+            width: auto;
+            height: 100px;
+            padding: 15px;
+            margin-right: 1rem;
+            object-fit: contain;
+            background-color: #ffffff;
+            border-radius: 18px;
+        }
+
+        /* CENTER */
+        .header-content {
+            text-align: center;
+        }
+
+        .header-content h1 {
+            font-size: 38px;
+            margin: 0;
+        }
+
+        .header-content p {
+            font-size: 18px;
+            margin: 3px 0;
+            opacity: 0.9;
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        /* RIGHT NAV */
+        .header-nav {
+            display: flex;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        /* BUTTONS */
+        .nav-btn {
+            padding: 9px 18px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        /* PRIMARY BUTTON */
+        .primary {
+            background: #ffffff;
+            color: #1e6fbf;
+        }
+
+        .primary:hover {
+            background: transparent;
+            color: #ffffff;
+            border-color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* SECONDARY BUTTON */
+        .secondary {
+            display: block;
+            background: transparent;
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .secondary:hover {
+            background: #ffffff;
+            color: #1e6fbf;
+            transform: translateY(-2px);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 12px;
+            }
+
+            .header-left {
+                justify-content: center;
+            }
+
+            .header-nav {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <img class="logoimg" src="{{ url_for('static', filename='image/nhce_25-scaled-1.png') }}" alt="logo">
+        </div>
+
+        <div class="header-content">
+            <h1>New Horizon College of Engineering</h1>
+            <p>Placement Analytics Dashboard</p>
+            <span class="header-badge">Academic Year 2025</span>
+        </div>
+
+        <!-- RIGHT NAV BUTTONS -->
+        <div class="header-nav">
+            <a type="button" href="{{ url_for('student_page') }}" class="nav-btn primary">Records-View</a>
+            <a type="button" href="/manage" class="nav-btn secondary">Placement Management</a>
+        </div>
+    </header>
+
+
+    <div class="container">
+        <!-- Filters Section -->
+        <section class="filters fade-in">
+            <div class="filter-group">
+                <label class="filter-label">College</label>
+                <select id="collegeSelect" class="filter-select" onchange="loadDepartments()">
+                    <option value="all">All Colleges</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Department</label>
+                <select id="branchSelect" class="filter-select" disabled onchange="loadSpecializations()">
+                    <option value="all">All Departments</option>
+                </select>
+            </div>
+
+            <!-- NEW: Specialization Dropdown (Hidden by default) -->
+            <div class="filter-group" id="specializationGroup" style="display: none;">
+                <label class="filter-label">Specialization</label>
+                <select id="specializationSelect" class="filter-select" disabled>
+                    <option value="all">All Specializations</option>
+                </select>
+            </div>
+
+            <button class="filter-btn" onclick="applyFilter()">Apply Filter</button>
+        </section>
+
+        <!-- Loading State -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading data...</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <section class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card fade-in">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">Total Students</div>
+                    </div>
+                    <div class="kpi-icon" style="background: #dbeafe; color: #1e40af;">
+                        👥
+                    </div>
+                </div>
+                <div class="kpi-value" id="totalStudents">{{ total_students }}</div>
+                <div class="kpi-trend">
+                    <span class="trend-positive">↑ 8.5%</span>
+                    <span>vs last year</span>
+                </div>
+            </div>
+
+            <div class="kpi-card fade-in" style="animation-delay: 0.1s">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">Students Placed</div>
+                    </div>
+                    <div class="kpi-icon" style="background: #d1fae5; color: #065f46;">
+                        ✓
+                    </div>
+                </div>
+                <div class="kpi-value" id="placedStudents">{{ placed_students }}</div>
+                <div class="kpi-trend">
+                    <span class="trend-positive">↑ 12.3%</span>
+                    <span>vs last year</span>
+                </div>
+            </div>
+
+            <div class="kpi-card fade-in" style="animation-delay: 0.2s">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">Placement Rate</div>
+                    </div>
+                    <div class="kpi-icon" style="background: #fef3c7; color: #92400e;">
+                        📊
+                    </div>
+                </div>
+                <div class="kpi-value" id="placementRate">{{ placement_percent }}%</div>
+                <div class="kpi-trend">
+                    <span class="trend-positive">↑ 3.2%</span>
+                    <span>vs last year</span>
+                </div>
+            </div>
+
+            <div class="kpi-card fade-in" style="animation-delay: 0.3s">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">Male Students</div>
+                    </div>
+                    <div class="kpi-icon" style="background: #e0e7ff; color: #3730a3;">
+                        ♂
+                    </div>
+                </div>
+                <div class="kpi-value" id="maleStudents">{{ male_students }}</div>
+                <div class="kpi-trend">
+                    <span>66% of total</span>
+                </div>
+            </div>
+
+            <div class="kpi-card fade-in" style="animation-delay: 0.4s">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">Female Students</div>
+                    </div>
+                    <div class="kpi-icon" style="background: #fce7f3; color: #831843;">
+                        ♀
+                    </div>
+                </div>
+                <div class="kpi-value" id="femaleStudents">{{ female_students }}</div>
+                <div class="kpi-trend">
+                    <span>34% of total</span>
+                </div>
+            </div>
+
+            <div class="kpi-card fade-in" style="animation-delay: 0.5s">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">Total Recruiter</div>
+                    </div>
+                    <div class="kpi-icon" style="background: #dcfce7; color: #14532d;">
+                        ⛓️‍💥
+                    </div>
+                </div>
+                <div class="kpi-value" id="highestPackage">{{ total_companies }} <span
+                        style="font-size: 1.5rem;"></span></div>
+                <div class="kpi-trend">
+                    <span class="trend-positive">↑ 8.4%</span>
+                    <span>vs last year</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-grid">
+            <div class="chart-card fade-in">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Placement Overview</div>
+                        <div class="chart-subtitle">Distribution of placed vs not placed students</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="placementChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card fade-in" style="animation-delay: 0.2s">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Branch-wise Analysis</div>
+                        <div class="chart-subtitle">Placement statistics by branch</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="branchChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card fade-in" style="animation-delay: 0.4s">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Package Distribution</div>
+                        <div class="chart-subtitle">Salary ranges across placements</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="packageChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card fade-in" style="animation-delay: 0.6s">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Top Recruiting Companies</div>
+                        <div class="chart-subtitle">Companies with highest hiring</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="companiesChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Top Students Table -->
+        <section class="table-card fade-in">
+            <h2 class="chart-title" style="margin-bottom: 1.5rem;">Top Performers</h2>
+
+            <!-- 👇 scroll wrapper -->
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student Name</th>
+                            <th>Branch</th>
+                            <th>Company</th>
+                            <th>Package (LPA)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topStudentsTable">
+                        <!-- rows will come dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            let placementChart, branchChart, packageChart, companiesChart;
+
+            /* ================= NEW: Load Specializations ================= */
+            function loadSpecializations() {
+                const specializationGroup = document.getElementById("specializationGroup");
+                const specializationSelect = document.getElementById("specializationSelect");
+                const college = document.getElementById("collegeSelect").value;
+                const department = document.getElementById("branchSelect").value;
+
+                console.log("🔍 Checking specialization dropdown:", { college, department });
+
+                // Reset specialization dropdown
+                specializationSelect.innerHTML = `<option value="all">All Specializations</option>`;
+                specializationSelect.disabled = true;
+                specializationGroup.style.display = "none";
+
+                // Only show specialization dropdown for NHCE + CSE
+                if (college === "NHCE" && department === "CSE") {
+                    console.log("✅ Loading specializations for NHCE CSE");
+                    
+                    specializationGroup.style.display = "flex";
+                    
+                    // Fetch specializations from API
+                    fetch(`/api/specializations?college=${encodeURIComponent(college)}&department=${encodeURIComponent(department)}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            console.log("📚 SPECIALIZATIONS FROM API =", data);
+                            
+                            data.forEach(spec => {
+                                const opt = document.createElement("option");
+                                opt.value = spec;
+                                opt.textContent = spec;
+                                specializationSelect.appendChild(opt);
+                            });
+
+                            specializationSelect.disabled = false;
+                            
+                            // Automatically apply filter after loading specializations
+                            applyFilter();
+                        })
+                        .catch(err => {
+                            console.error("❌ Specialization load error:", err);
+                            specializationSelect.disabled = false;
+                        });
+                } else {
+                    // For other combinations, just apply filter without specialization
+                    applyFilter();
+                }
+            }
+
+            /* ================= Apply Filter (UPDATED) ================= */
+            function applyFilter() {
+                const college = document.getElementById("collegeSelect").value;
+                const dept = document.getElementById("branchSelect").value;
+                const specialization = document.getElementById("specializationSelect").value || "all";
+
+                console.log("🔍 APPLYING FILTER:", { college, department: dept, specialization });
+
+                fetch(`/api/dashboard-data?college=${encodeURIComponent(college)}&department=${encodeURIComponent(dept)}&specialization=${encodeURIComponent(specialization)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log("📊 RECEIVED DATA:", data);
+                        
+                        updateKPIs(data.kpis);
+                        drawPlacementChart(data.placement);
+                        drawBranchChart(data.branch_chart);
+                        drawPackageChart(data.package_chart);
+                        drawCompaniesChart(data.companies);
+                        updateTable(data.table);
+                    })
+                    .catch(err => {
+                        console.error("❌ Filter error:", err);
+                        alert("Error loading data. Please try again.");
+                    });
+            }
+
+            /* ================= Load Departments (UPDATED) ================= */
+            function loadDepartments() {
+                const deptSelect = document.getElementById("branchSelect");
+                const specializationGroup = document.getElementById("specializationGroup");
+                const specializationSelect = document.getElementById("specializationSelect");
+                const college = document.getElementById("collegeSelect").value;
+                
+                console.log("SELECTED COLLEGE =", college);
+
+                // Reset department and specialization dropdowns
+                deptSelect.innerHTML = `<option value="all">All Departments</option>`;
+                deptSelect.disabled = true;
+                
+                specializationSelect.innerHTML = `<option value="all">All Specializations</option>`;
+                specializationSelect.disabled = true;
+                specializationGroup.style.display = "none";
+
+                if (college === "all") {
+                    deptSelect.disabled = false;
+                    applyFilter();   // Apply filter with "All Colleges"
+                    return;
+                }
+
+                // Fetch departments for selected college
+                fetch(`/api/departments?college=${encodeURIComponent(college)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log("DEPARTMENTS FROM API =", data);
+                        
+                        data.forEach(d => {
+                            const opt = document.createElement("option");
+                            opt.value = d;
+                            opt.textContent = d;
+                            deptSelect.appendChild(opt);
+                        });
+
+                        deptSelect.disabled = false;
+                        
+                        // Automatically apply filter after loading departments
+                        applyFilter();
+                    })
+                    .catch(err => {
+                        console.error("Department load error:", err);
+                        deptSelect.disabled = false;
+                    });
+            }
+
+            function loadColleges() {
+                const collegeSelect = document.getElementById("collegeSelect");
+
+                collegeSelect.innerHTML = `<option value="all">All Colleges</option>`;
+
+                fetch("/api/colleges")
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log("COLLEGES FROM API =", data);
+
+                        data.forEach(c => {
+                            const opt = document.createElement("option");
+                            opt.value = c;
+                            opt.textContent = c;
+                            collegeSelect.appendChild(opt);
+                        });
+                    })
+                    .catch(err => console.error("College load error:", err));
+            }
+
+
+            document.addEventListener("DOMContentLoaded", function () {
+                loadColleges();   // ✅ FIRST load colleges
+                applyFilter();    // optional (overall data)
+            });
+
+
+
+            // ============================================================
+
+            function updateKPIs(kpis) {
+                document.getElementById("totalStudents").innerText =
+                    kpis.total_students;
+
+                document.getElementById("placedStudents").innerText =
+                    kpis.placed_students;
+
+                document.getElementById("placementRate").innerText =
+                    kpis.placement_rate + "%";
+
+                document.getElementById("maleStudents").innerText =
+                    kpis.male_students;
+                document.getElementById("femaleStudents").innerText =
+                    kpis.female_students;
+            }
+
+
+            /* ================= Placement Chart ================= */
+            function drawPlacementChart(data) {
+                const labels = data.map(d => d.status);
+                const values = data.map(d => d.count);
+
+                if (placementChart) placementChart.destroy();
+
+                placementChart = new Chart(
+                    document.getElementById("placementChart"),
+                    {
+                        type: "doughnut",
+                        data: { labels, datasets: [{ data: values }] }
+                    }
+                );
+            }
+
+            /* ================= Branch Chart ================= */
+            function drawBranchChart(data) {
+                const labels = data.map(d => d.branch);
+                const values = data.map(d => d.count);
+
+                if (branchChart) branchChart.destroy();
+
+                branchChart = new Chart(
+                    document.getElementById("branchChart"),
+                    {
+                        type: "bar",
+                        data: { labels, datasets: [{ data: values }] }
+                    }
+                );
+            }
+
+            /* ================= Companies Chart ================= */
+            function drawCompaniesChart(data) {
+                const labels = data.map(d => d.company);
+                const values = data.map(d => d.count);
+
+                if (companiesChart) companiesChart.destroy();
+
+                companiesChart = new Chart(
+                    document.getElementById("companiesChart"),
+                    {
+                        type: "bar",
+                        data: { labels, datasets: [{ data: values }] }
+                    }
+                );
+            }
+
+            /* ================= Package Chart ================= */
+            function drawPackageChart(data) {
+                const labels = data.map(d => d.label);
+                const values = data.map(d => d.count);
+
+                if (packageChart) packageChart.destroy();
+
+                packageChart = new Chart(
+                    document.getElementById("packageChart"),
+                    {
+                        type: "pie",
+                        data: { labels, datasets: [{ data: values }] }
+                    }
+                );
+            }
+
+            /* ================= Top Students Table ================= */
+            function updateTable(data) {
+                const tbody = document.getElementById("topStudentsTable");
+                tbody.innerHTML = "";
+
+                data.forEach((row, index) => {
+                    tbody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${row.student_name}</td>
+                <td>${row.branch}</td>
+                <td>${row.company || '-'}</td>
+                <td>${row.package_lpa || 0} LPA</td>
+                <td>
+                    <span class="status-badge status-placed">
+                        ${row.status}
+                    </span>
+                </td>
+            </tr>
+        `;
+                });
+            }
+        </script>
+    </div>
+</body>
+
+</html>
